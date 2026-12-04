@@ -1,4 +1,4 @@
-**⚠️ Warning ⚠️** <!-- rumdl-disable-line MD036 -->
+**⚠️ Warning ⚠️**
 
 **Version 1.2.0 (December 2026) is the final release of the standalone Catalyst
 plugin. Its functionality has moved to
@@ -29,7 +29,11 @@ plugin based on [MLIR](https://mlir.llvm.org/). It allows you to use
 transformations within Xanadu's
 [Catalyst](https://github.com/PennyLaneAI/catalyst) framework.
 
-[Plugin documentation](https://mqt.readthedocs.io/projects/core-plugins-catalyst)
+<p align="center">
+  <a href="https://mqt.readthedocs.io/projects/core-plugins-catalyst">
+  <img width=30% src="https://img.shields.io/badge/documentation-blue?style=for-the-badge&logo=read%20the%20docs" alt="Documentation" />
+  </a>
+</p>
 
 If you have any questions, feel free to create a
 [discussion](https://github.com/munich-quantum-toolkit/core-plugins-catalyst/discussions)
@@ -78,6 +82,12 @@ To support this endeavor, please consider:
   [References](https://mqt.readthedocs.io/projects/core-plugins-catalyst/stable/references.html))
 - Using the MQT in research and teaching, and sharing feedback and use cases
 - Sponsoring us on GitHub: <https://github.com/sponsors/munich-quantum-toolkit>
+
+<p align="center">
+  <a href="https://github.com/sponsors/munich-quantum-toolkit">
+  <img width=20% src="https://img.shields.io/badge/Sponsor-white?style=for-the-badge&logo=githubsponsors&labelColor=black&color=blue" alt="Sponsor the MQT" />
+  </a>
+</p>
 
 ## Getting Started
 

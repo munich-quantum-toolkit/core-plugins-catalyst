@@ -6,15 +6,10 @@
 #
 # Licensed under the MIT License
 
-"""MQT Catalyst Plugin."""
+"""Import and optimize PennyLane 2 QNodes through the Catalyst compiler."""
 
 from __future__ import annotations
 
-from .device import configure_device_for_mqt, get_device
-from .plugin import get_catalyst_plugin_abs_path
+from mqt.core.plugins.catalyst._bridge import mqt_pipeline, to_qco  # ruff: ignore[import-private-name]
 
-__all__ = [
-    "configure_device_for_mqt",
-    "get_catalyst_plugin_abs_path",
-    "get_device",
-]
+__all__ = ["mqt_pipeline", "to_qco"]

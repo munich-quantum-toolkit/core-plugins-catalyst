@@ -1,10 +1,9 @@
 # MLIR-Based MQT Core / Catalyst Plugin
 
-This package provides a [Catalyst](https://github.com/PennyLaneAI/catalyst)
-plugin based on [MLIR](https://mlir.llvm.org/). It allows you to use
-[MQT Core](https://github.com/munich-quantum-toolkit/core)'s MLIR dialects and
-transformations within Xanadu's
-[Catalyst](https://github.com/PennyLaneAI/catalyst) framework.
+Use MQT Core's compiler passes inside a PennyLane 2 QNode compiled with
+Catalyst, or import the captured circuit as a Core `QCOProgram`.
+Catalyst and Core exchange textual MLIR through the translator shipped in the
+plugin wheel.
 
 ```{toctree}
 :hidden:
@@ -43,6 +42,20 @@ support
 
 api/mqt/core/plugins/catalyst/index
 ```
+
+## Compiler workflows
+
+```{include} ../README.md
+:start-after: <!-- compiler-example-start -->
+:end-before: <!-- compiler-example-end -->
+```
+
+The circuit import omits terminal measurements and keeps measurements used for
+feedback. During Catalyst compilation the transform preserves terminal readout,
+including the requested wire order. Both directions discard barriers.
+The bridge accepts constant unitary matrices and constant control polarities.
+It reports a compilation error for postselection, state initialization, and
+control regions that require explicit work wires.
 
 ## Contributors and Supporters
 

@@ -1,0 +1,196 @@
+name: Verify installed wheels
+
+on:
+  workflow_call:
+    inputs:
+      candidate:
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  candidate-core:
+    if: inputs.candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.12"
+      - name: Read the Core revision used by the translator
+        id: core
+        run: |
+          ref=$(uv --no-config run --no-project --python 3.12 python tools/check_wheel.py --core-ref)
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - name: Check out the matching Core candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: munich-quantum-toolkit/core
+          ref: ${{ steps.core.outputs.ref }}
+          path: core-candidate
+          persist-credentials: false
+      - name: Fetch Core's verified wheel for this source revision and platform
+        id: wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNNER_LABEL: ${{ matrix.runner }}
+        run: |
+          repo=munich-quantum-toolkit/core
+          revision=$(git -C core-candidate rev-parse HEAD)
+          workflow=ci.yml
+          if [[ "$RUNNER_OS" == macOS ]]; then workflow=ci-macos.yml; fi
+          core_dist="$RUNNER_TEMP/candidate"
+          mkdir -p "$core_dist"
+          if ! runs=$(gh api --method GET "repos/$repo/actions/workflows/$workflow/runs" -f head_sha="$revision" -f status=success -f per_page=100 \
+            --jq '.workflow_runs[] | select(.head_repository.full_name == "munich-quantum-toolkit/core") | .id'); then
+            echo "Upstream run metadata unavailable; building the selected commit."
+            exit 0
+          fi
+          for run in $runs; do
+            if ! artifact=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq \
+              ".artifacts[] | select((.name == \"cibw-wheels-$RUNNER_LABEL\" or .name == \"dev-cibw-wheels-$RUNNER_LABEL\") and .expired == false and .workflow_run.head_sha == \"$revision\") | [.id,.digest] | @tsv"); then continue; fi
+            if [[ -n "$artifact" ]]; then break; fi
+          done
+          if [[ -z "${artifact:-}" ]]; then
+            echo "No retained upstream wheel for $revision on $RUNNER_LABEL."
+            exit 0
+          fi
+          read -r artifact_id digest <<< "$artifact"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          if ! gh api "repos/$repo/actions/artifacts/$artifact_id/zip" > "$core_dist/wheels.zip"; then
+            echo "Upstream archive unavailable to the downstream Actions token. Building the same commit."
+            exit 0
+          fi
+          echo "${digest#sha256:}  $core_dist/wheels.zip" | shasum -a 256 -c -
+          unzip -q -j "$core_dist/wheels.zip" '*.whl' -d "$core_dist"
+          echo "fetched=true" >> "$GITHUB_OUTPUT"
+      - name: Build the selected Core commit when no upstream wheel is accessible
+        if: steps.wheel.outputs.fetched != 'true'
+        env:
+          DEPLOY: 'ON'
+        run: uv build --directory core-candidate --wheel --out-dir "$RUNNER_TEMP/candidate"
+      - name: Include Core's matching dependency lock
+        run: cp core-candidate/{pyproject.toml,uv.lock} "$RUNNER_TEMP/candidate"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-candidate-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/candidate/*.whl
+            ${{ runner.temp }}/candidate/pyproject.toml
+            ${{ runner.temp }}/candidate/uv.lock
+
+  wheel:
+    needs: candidate-core
+    if: ${{ !cancelled() && (!inputs.candidate || needs.candidate-core.result == 'success') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-26]
+        python: ["3.12", "3.13", "3.14"]
+    runs-on: ${{ matrix.runner }}
+    env:
+      PYTHON_VERSION: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ github.event_name == 'pull_request' && 'dev-' || '' }}cibw-wheels-${{ matrix.runner }}
+          path: wheelhouse
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Read the translator's Core revision
+        id: core
+        run: |
+          ref=$(uv --no-config run --no-project --python "$PYTHON_VERSION" python tools/check_wheel.py --core-ref)
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - name: Download the checked Core wheel and lockfile
+        if: inputs.candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: core-candidate-${{ matrix.runner }}
+          path: core-candidate
+      - name: Resolve Core's locked extra and install the two wheels without an SDK
+        if: inputs.candidate
+        run: |
+          uv sync --directory core-candidate --python "$PYTHON_VERSION" --locked --extra pennylane --no-dev --no-install-project --no-build
+          source core-candidate/.venv/bin/activate
+          uv --no-config pip install --no-index --prerelease allow --find-links core-candidate wheelhouse/*.whl
+          echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> "$GITHUB_ENV"
+          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+      - name: Install from public PyPI wheels in a clean environment
+        if: ${{ !inputs.candidate }}
+        env:
+          CORE_TAG: ${{ steps.core.outputs.ref }}
+          TEST_MINIMUM: ${{ matrix.python == '3.12' }}
+        run: |
+          if [[ "$CORE_TAG" != v* ]] || ! git check-ref-format "refs/tags/$CORE_TAG"; then
+            echo "Release wheels must be built against an upstream MQT Core version tag." >&2
+            exit 1
+          fi
+          git ls-remote --exit-code --refs https://github.com/munich-quantum-toolkit/core.git "refs/tags/$CORE_TAG"
+          uv --no-config venv --python "$PYTHON_VERSION" "$RUNNER_TEMP/consumer"
+          source "$RUNNER_TEMP/consumer/bin/activate"
+          requirements=(wheelhouse/*.whl)
+          if [[ "$TEST_MINIMUM" == true ]]; then
+            requirements+=("mqt-core==${CORE_TAG#v}")
+          fi
+          env -i HOME="$HOME" PATH="$PATH" uv --no-config pip install --python "$VIRTUAL_ENV/bin/python" \
+            --no-cache --default-index https://pypi.org/simple --only-binary :all: "${requirements[@]}"
+          echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> "$GITHUB_ENV"
+          echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"
+      - name: Verify installed dependencies and translator
+        env:
+          CHECK_PUBLIC: ${{ !inputs.candidate }}
+        run: |
+          actual=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+          if [[ "$actual" != "$PYTHON_VERSION" ]]; then
+            echo "Expected Python $PYTHON_VERSION, got $actual." >&2
+            exit 1
+          fi
+          uv --no-config pip check --python "$VIRTUAL_ENV/bin/python"
+          python tools/check_wheel.py
+      - name: Test the wheel from outside the source tree
+        env:
+          COVERAGE_FILE: ${{ runner.temp }}/.coverage
+        run: |
+          uv --no-config pip install --only-binary :all: 'pytest>=9.0.1' pytest-xdist pytest-cov
+          uv --no-config pip install lit
+          cd "$RUNNER_TEMP"
+          python -m pytest -c "$GITHUB_WORKSPACE/pyproject.toml" "$GITHUB_WORKSPACE/test" -n 0 \
+            --cov=mqt.core.plugins.catalyst --cov-config="$GITHUB_WORKSPACE/pyproject.toml" \
+            --cov-report="xml:$RUNNER_TEMP/coverage-${{ matrix.runner }}-${{ matrix.python }}.xml"
+      - name: Upload Python coverage
+        if: inputs.candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.runner }}-${{ matrix.python }}
+          path: ${{ runner.temp }}/coverage-*.xml
+      - name: Check Python source and types against the installed stack
+        if: inputs.candidate && matrix.runner == 'ubuntu-26.04' && matrix.python == '3.13'
+        run: |
+          uvx ruff@0.17.6 check --no-fix python test tools noxfile.py
+          uvx ruff@0.17.6 format --check python test tools noxfile.py
+          uvx ty@0.0.99 check --python "$VIRTUAL_ENV/bin/python" python test tools
+      - name: Install FileCheck for native fixtures
+        if: matrix.python == '3.12'
+        uses: munich-quantum-software/setup-mlir@1f96f72c996c013f34264af39c131d2bf9487d19 # v1.6.0
+        with:
+          llvm-version: "23.1.6"
+          assertions: false
+      - name: Run conversion fixtures against the installed executable
+        if: matrix.python == '3.12'
+        run: |
+          export PATH="$(python tools/check_wheel.py --bin-dir):$PATH"
+          lit -sv test/Conversion

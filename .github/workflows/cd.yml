@@ -7,29 +7,23 @@ on:
 permissions: {}
 
 jobs:
-  build-sdist:
-    name: 🐍 Packaging
-    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-packaging-sdist.yml@4e380c0bb1774aa8b9dd53194f4a7f6575cc3d42 # v2.5.10
+  packaging:
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-packaging-cibuildwheel.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
+    with:
+      runners: '["ubuntu-26.04", "ubuntu-26.04-arm", "macos-26"]'
+      setup-mlir: true
+      llvm-version: "23.1.6"
     permissions:
       contents: read
 
-  # Builds wheels on all supported platforms using cibuildwheel.
-  # The wheels are uploaded as GitHub artifacts `dev-cibw-*` or `cibw-*`, depending on whether
-  # the workflow is triggered from a PR or a release, respectively.
-  build-wheel:
-    name: 🐍 Packaging
-    strategy:
-      fail-fast: false
-      matrix:
-        runs-on: [ubuntu-26.04, ubuntu-26.04-arm, macos-26]
-    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-python-packaging-wheel-cibuildwheel.yml@4e380c0bb1774aa8b9dd53194f4a7f6575cc3d42 # v2.5.10
+  public-install:
+    needs: packaging
+    uses: $/.github/workflows/verify-wheel.yml
     with:
-      runs-on: ${{ matrix.runs-on }}
-      setup-mlir: true
-      llvm-version: "8f264586d7521b0e305ca7bb78825aa3382ffef7"
-      mlir-assertions: true
+      candidate: false
     permissions:
       contents: read
+      actions: read
 
   # Downloads the previously generated artifacts and deploys to PyPI on published releases.
   deploy:
@@ -39,7 +33,7 @@ jobs:
     environment:
       name: pypi
       url: https://pypi.org/p/mqt.core.plugins.catalyst
-    needs: [build-sdist, build-wheel]
+    needs: [packaging, public-install]
     permissions:
       attestations: write # Needed to attest the built artifacts
       contents: read

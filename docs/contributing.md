@@ -190,136 +190,23 @@ perfect. We will guide you through the process.
 Check out our {ref}`installation guide for developers <development-setup>` for
 instructions on how to set up your development environment.
 
-## Working on the C++ Library
+## Working on the native translator
 
-Building the project requires a C++20-capable
-[C++ compiler](https://en.wikipedia.org/wiki/List_of_compilers#C++_compilers)
-and [CMake](https://cmake.org/) 3.28 or newer. As of August 2025, our CI
-pipeline on GitHub continuously tests the library across the following matrix of
-systems and compilers:
+Follow the {ref}`source-build instructions <setting-up-mlir>` to install the
+matching LLVM/MLIR SDK. Add its `bin` directory to `PATH` so that LLVM's
+`FileCheck` is available. Install `lit` in your development environment.
 
-- {code}`ubuntu-24.04`: {code}`Release` and {code}`Debug` builds using
-  {code}`gcc`
-- {code}`ubuntu-24.04-arm`: {code}`Release` build using {code}`gcc`
-- {code}`macos-26`: {code}`Release` and {code}`Debug` builds using
-  {code}`AppleClang`
-- {code}`windows-2025`: {code}`Release` and {code}`Debug` builds using
-  {code}`msvc`
-- {code}`windows-11-arm`: {code}`Release` build using {code}`msvc`
-
-To access the latest build logs, visit the
-[GitHub Actions page](https://github.com/munich-quantum-toolkit/core-plugins-catalyst/actions/workflows/ci.yml).
-
-We are not aware of any issues with other compilers or operating systems. If you
-encounter any problems, please [open an issue][issues] and let us know.
-
-### Configure and Build
-
-:::{tip}
-We recommend using an IDE like [CLion][clion] or [VS Code][vscode] for
-development. Both IDEs have excellent support for CMake projects and provide a
-convenient way to run CMake and build the project. If you prefer to work on the
-command line, the following instructions will guide you through the process.
-:::
-
-This project uses CMake as the main build configuration tool. To standardize the
-configuration, we provide
-[CMake presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html).
-
-Building a project using CMake is a two-stage process. First, CMake needs to be
-_configured_ by calling:
+The Linux and macOS CMake presets enable the native translation tests.
 
 ```console
 cmake --preset release
-```
-
-Under the hood, this effectively calls
-`cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release` and configures
-a {code}`Release` build. A {code}`Debug` build can be requested by using the
-{code}`debug` preset. Both presets use Ninja on all platforms, including
-Windows. Make sure {code}`ninja` is installed and available on {code}`PATH`. On
-Windows with MSVC, run these commands from a Visual Studio developer shell.
-
-After configuring CMake, the project can be _built_ by calling:
-
-```console
-cmake --build --preset release
-```
-
-This command is equivalent to `cmake --build build/release`. The flag
-{code}`--parallel <NUMBER_OF_THREADS>` may be added to trigger a parallel build.
-
-Building the project this way generates
-
-- the main project libraries in the {code}`build/release/src` directory and
-- some test executables in the {code}`build/release/test` directory.
-
-:::{note}
-
-This project uses CMake's
-[{code}`FetchContent`](https://cmake.org/cmake/help/latest/module/FetchContent.html)
-module to download and build its dependencies. Because of this, the first time
-you configure the project, you will need an active internet connection to fetch
-the required libraries.
-
-However, there are several ways to bypass these downloads:
-
-- **Use system-installed dependencies**: If the dependencies are already
-  installed on your system and Find-modules exist for them, {code}`FetchContent`
-  will use those versions instead of downloading them.
-- **Provide a local copy**: If you have local copies of the dependencies (from a
-  previous build or another project), you can point {code}`FetchContent` to them
-  by passing the
-  [{code}`-DFETCHCONTENT_SOURCE_DIR_<uppercaseName>`](https://cmake.org/cmake/help/latest/module/FetchContent.html#variable:FETCHCONTENT_SOURCE_DIR_%3CuppercaseName%3E)
-  flag to your CMake configure step. The {code}`<uppercaseName>` should be
-  replaced with the name of the dependency as specified in the project's CMake
-  files.
-- **Use project-specific options**: Some projects provide specific CMake options
-  to use a system-wide dependency instead of downloading it. Check the project's
-  documentation or CMake files for these types of flags.
-
-:::
-
-### Running the C++ Tests and Code Coverage
-
-We use the [GoogleTest](https://google.github.io/googletest/primer.html)
-framework for unit testing of the C++ library. All tests are contained in the
-{code}`test` directory, which is further divided into subdirectories for
-different parts of the library. You are expected to write tests for any new
-features you implement and ensure that all tests pass. Our CI pipeline on GitHub
-will also run the tests and check for any failures.
-
-Most IDEs like [CLion][clion] or [VS Code][vscode] provide a convenient way to
-run the tests directly from the IDE. If you prefer to run the tests from the
-command line, you can use CMake's test runner
-[CTest](https://cmake.org/cmake/help/latest/manual/ctest.1.html). To run the
-tests, run the following command from the main project directory after building
-the project as described above:
-
-```console
+cmake --build --preset release --target mqt-catalyst-opt
 ctest --preset release
 ```
 
-:::{tip}
-If you want to disable configuring and building the C++ tests, you can pass
-{code}`-DBUILD_MQT_CORE-PLUGINS-CATALYST_TESTS=OFF` to the CMake configure step.
-:::
-
-Our CI pipeline on GitHub also collects code coverage information and uploads it
-to
-[Codecov](https://codecov.io/gh/munich-quantum-toolkit/core-plugins-catalyst).
-Our goal is to have new contributions at least maintain the current code
-coverage level, while striving for covering as much of the code as possible. Try
-to write meaningful tests that actually test the correctness of the code and not
-just exercise the code paths.
-
-If you want to enable coverage locally, you can use the `coverage` preset:
-
-```console
-cmake --preset coverage
-cmake --build --preset coverage
-ctest --preset coverage
-```
+The fixtures under `test/Conversion` check both directions of the bridge and
+its diagnostics. The Python tests under `test/` exercise the public workflows
+using an installed plugin and Catalyst.
 
 ### C++ Code Formatting and Linting
 

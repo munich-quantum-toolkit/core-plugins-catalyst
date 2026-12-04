@@ -6,51 +6,61 @@
 #
 # Licensed under the MIT License
 
-# set required cmake version
-cmake_minimum_required(VERSION 3.28...4.4)
+cmake_minimum_required(VERSION 3.29...4.5)
+project(mqt-core-plugins-catalyst LANGUAGES C CXX)
 
-project(
-  mqt-core-plugins-catalyst
-  LANGUAGES C CXX
-  DESCRIPTION "An MLIR-plugin for connecting MQT Core with Xanadu's Catalyst")
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-
-# prefer venv Python
-set(Python_FIND_VIRTUALENV
-    FIRST
-    CACHE STRING "Give precedence to virtualenvs when searching for Python")
-# top-level call to find Python
-find_package(Python 3.11 COMPONENTS Interpreter Development.Module ${SKBUILD_SABI_COMPONENT})
-
+option(BUILD_TESTING "Enable the translator's lit tests" OFF)
 include(cmake/ExternalDependencies.cmake)
-
-set(MQT_MLIR_PLUGIN_SOURCE_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
-set(MQT_MLIR_PLUGIN_BUILD_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/include")
-
-# MLIR must be installed on the system
-find_package(MLIR REQUIRED CONFIG)
-
-# Add the paths to the MLIR and LLVM CMake modules.
-list(APPEND CMAKE_MODULE_PATH "${MLIR_CMAKE_DIR}")
+add_executable(mqt-catalyst-opt lib/FromQCO.cpp lib/GateImport.cpp lib/HelperCalls.cpp
+                                lib/ModifierRegion.cpp lib/ToQC.cpp tools/mqt-catalyst-opt.cpp)
+target_compile_features(mqt-catalyst-opt PRIVATE cxx_std_20)
+set_target_properties(mqt-catalyst-opt PROPERTIES CXX_EXTENSIONS OFF)
+target_include_directories(mqt-catalyst-opt PRIVATE include)
+target_include_directories(mqt-catalyst-opt SYSTEM PRIVATE ${MLIR_INCLUDE_DIRS}
+                                                           ${LLVM_INCLUDE_DIRS})
+target_link_libraries(
+  mqt-catalyst-opt
+  PRIVATE MLIRQCToQCO
+          MLIRQCProgramBuilder
+          MLIRQCTranslationSupport
+          MLIRQCDialect
+          MLIRQCODialect
+          MLIRQTensorDialect
+          MLIRCBitDialect
+          MLIRMQTDialect
+          MLIRArithDialect
+          MLIRFuncDialect
+          MLIRLLVMDialect
+          MLIRMathDialect
+          MLIRMemRefDialect
+          MLIRSCFDialect
+          MLIRTensorDialect
+          MLIRIR
+          MLIRPass
+          MLIRTransforms
+          MLIRTransformUtils
+          MLIRValueBoundsOpInterface
+          MLIRDialectUtils
+          MLIRFuncTransforms
+          MLIRSCFTransforms
+          MLIROptLib)
 list(APPEND CMAKE_MODULE_PATH "${LLVM_CMAKE_DIR}")
-
-set(LLVM_ENABLE_RTTI ON)
-set(LLVM_ENABLE_EH ON)
-
-# Include the TableGen, LLVM and MLIR CMake modules.
-include(TableGen)
 include(AddLLVM)
-include(AddMLIR)
-include(HandleLLVMOptions)
+llvm_update_compile_flags(mqt-catalyst-opt)
 
-include_directories(${LLVM_INCLUDE_DIRS})
-include_directories(${MLIR_INCLUDE_DIRS})
+install(TARGETS mqt-catalyst-opt RUNTIME DESTINATION bin COMPONENT catalyst-bridge)
 
-add_definitions(${LLVM_DEFINITIONS})
-
-add_subdirectory(include)
-add_subdirectory(lib)
+if(BUILD_TESTING)
+  enable_testing()
+  find_program(LIT_EXECUTABLE NAMES lit llvm-lit REQUIRED)
+  add_test(NAME catalyst-conversion COMMAND "${LIT_EXECUTABLE}" -sv
+                                            "${CMAKE_CURRENT_SOURCE_DIR}/test/Conversion")
+  set_tests_properties(
+    catalyst-conversion
+    PROPERTIES
+      ENVIRONMENT
+      "MQT_CATALYST_LIT_DIR=${CMAKE_CURRENT_BINARY_DIR}/test"
+      ENVIRONMENT_MODIFICATION
+      "PATH=path_list_prepend:$<TARGET_FILE_DIR:mqt-catalyst-opt>;PATH=path_list_prepend:${LLVM_TOOLS_BINARY_DIR}"
+  )
+endif()

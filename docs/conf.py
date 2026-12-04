@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import os
 from importlib import metadata
 from typing import TYPE_CHECKING
 
@@ -21,11 +22,9 @@ if TYPE_CHECKING:
     from pybtex.database import Entry
     from pybtex.richtext import HRef
 
-try:
-    version = metadata.version("mqt.core.plugins.catalyst")
-except ModuleNotFoundError:
-    msg = "mqt.core.plugins.catalyst must be installed to build the documentation"
-    raise ModuleNotFoundError(msg) from None
+# Read the Docs builds the API reference from source without installing the
+# native toolchain. Local documentation builds use the installed distribution.
+version = os.environ.get("READTHEDOCS_VERSION_NAME") or metadata.version("mqt-core-plugins-catalyst")
 
 # Filter git details from version
 release = version.split("+")[0]

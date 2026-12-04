@@ -6,14 +6,17 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
-### CMake 3.28
+### PennyLane 2 and the Catalyst compiler transform
 
-Building from source now requires CMake 3.28 or newer.
+The candidate supports CPython 3.12–3.14 on Linux x86-64 and ARM64, and macOS
+15 or newer on Apple Silicon. Source builds require CMake 3.29 or newer.
 
-### macOS support
-
-The MQT Core Catalyst plugin requires macOS 13.3 or newer. The new deployment
-target enables `std::format` in libc++.
+Import PennyLane as `pennylane2`. Create devices with `qp.device`.
+Replace the native plugin path, dialect registrations, and paired MQTOpt
+conversion passes with `mqt_pipeline()(qnode)` before calling `qp.qjit`.
+To obtain a circuit for use outside Catalyst, call `to_qco(qnode, *args)`.
+The returned `QCOProgram` accepts Core's ordinary compiler passes.
+See the [compiler example](https://github.com/munich-quantum-toolkit/core-plugins-catalyst#using-the-compiler-bridge).
 
 ## [1.1.0]
 

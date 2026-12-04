@@ -9,7 +9,6 @@
 [build-system]
 build-backend = "scikit_build_core.build"
 requires = [
-  "pennylane-catalyst~=0.15.0",
   "scikit-build-core>=1.1",
   "vcs-versioning>=2.3",
 ]
@@ -17,12 +16,12 @@ requires = [
 
 [project]
 name = "mqt-core-plugins-catalyst"
-description = "An MLIR plugin for connecting MQT Core with Xanadu's Catalyst"
+description = "Import and optimize PennyLane 2 QNodes with MQT Core and Catalyst"
 readme = "README.md"
 keywords = [ "Catalyst", "design-automation", "MLIR", "MQT", "PennyLane", "plugin", "quantum-computing" ]
 license = "MIT"
 license-files = [ "LICENSE" ]
-requires-python = ">=3.11.5"
+requires-python = ">=3.12,<3.15"
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Information Technology",
@@ -34,19 +33,15 @@ classifiers = [
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
-  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
   "Topic :: Scientific/Engineering :: Quantum Computing",
   "Typing :: Typed",
 ]
 dynamic = [ "import-names", "import-namespaces", "version" ]
-dependencies = [
-  "pennylane-catalyst~=0.15.0",
-]
+dependencies = [ "mqt-core[pennylane]>=4.3.0.dev0,<4.4", "pennylane2>=2.0.0.dev3,<3" ]
 
 [[project.authors]]
 name = "Patrick Hopf"
@@ -68,10 +63,6 @@ Issues = "https://github.com/munich-quantum-toolkit/core-plugins-catalyst/issues
 Discussions = "https://github.com/munich-quantum-toolkit/core-plugins-catalyst/discussions"
 PyPI = "https://pypi.org/project/mqt-core-plugins-catalyst/"
 
-[project.entry-points."catalyst.passes_resolution"]
-"mqt.passes" = "mqt.core.plugins.catalyst"
-
-
 [dependency-groups]
 dev = [
   { include-group = "build" },
@@ -79,6 +70,7 @@ dev = [
   "nox>=2025.11.12",
 ]
 test = [
+  "lit",
   "pytest>=9.0.1",
   "pytest-console-scripts>=1.4.1",
   "pytest-cov>=7.1",
@@ -99,7 +91,6 @@ docs = [
   "sphinxext-opengraph>=0.13",
 ]
 build = [
-  "pennylane-catalyst~=0.15.0",
   "scikit-build-core>=1.1",
   "vcs-versioning>=2.3",
 ]
@@ -115,7 +106,7 @@ build-dir = "build/{wheel_tag}/{build_type}"
 
 # All the targets to build
 targets = [
-  "mqt-core-plugins-catalyst",
+  "mqt-catalyst-opt",
 ]
 
 [tool.scikit-build.ninja]
@@ -145,63 +136,68 @@ install-dir = "mqt/core/plugins/catalyst"
 # Explicitly set the package directory
 packages = [ "python/mqt" ]
 
-# Enable Stable ABI builds for CPython 3.11+
-py-api = "cp311"
+# The wheel contains Python and a native executable with no Python ABI.
+py-api = "py3"
 
 [tool.scikit-build.install]
 
 components = [
-  "mqt-core-plugins-catalyst_Python",
+  "catalyst-bridge",
 ]
 
 
 [tool.uv]
 required-version = ">=0.13.4"
+# Scope development wheel discovery to the same three project pages as Core.
+find-links = [
+  "https://test.pypi.org/simple/pennylane2/",
+  "https://test.pypi.org/simple/pennylane-catalyst/",
+  "https://test.pypi.org/simple/pennylane-lightning/",
+]
 environments = [
   "sys_platform == 'darwin' and platform_machine == 'arm64'",
-  "sys_platform == 'linux'",
+  "sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
 ]
+# Require a published Linux ARM64 wheel when selecting Catalyst nightlies.
+required-environments = [ "sys_platform == 'linux' and platform_machine == 'aarch64'" ]
 cache-keys = [
   { file = "pyproject.toml" },
   { git = { commit = true, tags = true } },
   { file = "lib/**/*" },
   { file = "include/**/*" },
+  { file = "tools/**/*" },
+  { file = "cmake/**/*" },
+  { file = "CMakeLists.txt" },
 ]
 
 [tool.uv.sources]
+mqt-core = { git = "https://github.com/munich-quantum-toolkit/core.git", rev = "15146784014705a9f311beb36024e2776680a2cf" }
 mqt-core-plugins-catalyst = { workspace = true }
 
 
 [tool.cibuildwheel]
-build = "cp3*"
-skip = [ "*-musllinux_*", "cp3??t-*" ]
-test-skip = [
-  "cp315*", # no 3.15 wheels yet
-]
+build = "cp312-*"
+skip = [ "*-musllinux_*" ]
 archs = "auto64"
 build-frontend = "uv"
-test-command = "pytest test"
-test-groups = [ "test" ]
-test-sources = [ "test" ]
+# Exercise the artifact with the candidate or public dependencies in clean CI jobs.
+test-skip = [ "*" ]
 
-[tool.cibuildwheel.linux]
-environment = { DEPLOY = "ON", PATH = "$PATH:/root/.local/bin", MLIR_DIR = "/tmp/mlir/lib/cmake/mlir" }
-before-all = [
-  "uv tool install sccache>=0.10.0",
-  """\
-  curl -LsSf https://github.com/munich-quantum-software/setup-mlir/releases/latest/download/setup-mlir.sh | bash -s -- \
-  -v 8f264586d7521b0e305ca7bb78825aa3382ffef7 -p /tmp/mlir\
-  """,
-]
-before-test = "uvx sccache --show-stats"
+environment = { DEPLOY = "ON" }
+config-settings = { "cmake.define.ENABLE_IPO" = "ON" }
 
-[tool.cibuildwheel.macos]
-environment = { MACOSX_DEPLOYMENT_TARGET = "13.3", CMAKE_PREFIX_PATH = "/tmp/zstd" }
+[[tool.cibuildwheel.overrides]]
+select = "*-manylinux_*"
+environment = { CC = "clang", CXX = "clang++", PATH = "/opt/clang/bin:$PATH:/root/.local/bin" }
 before-all = [
-  # Building zstd from source to achieve compatibility with macOS 13+
-  "curl -LsSf https://github.com/facebook/zstd/archive/refs/tags/v1.5.7.tar.gz | tar -xzvf -",
-  "cd zstd-1.5.7 && make install PREFIX=/tmp/zstd && cd ..",
+  "manylinux-install-clang -v 23.1.6.0 -c f2f15b723880761ec9c852dc8a46f0de6244b99e59fc632ae998a88fb5ddfeed",
 ]
+inherit.environment = "append"
+
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_*"
+environment = { MACOSX_DEPLOYMENT_TARGET = "15.0" }
+inherit.environment = "append"
 
 
 [tool.ruff]
@@ -219,6 +215,7 @@ docstring-code-format = true
 
 [tool.ruff.lint.per-file-ignores]
 "test/**" = [ "INP001", "T20" ]
+"tools/check_wheel.py" = [ "INP001", "T20" ]
 "test/test_plugin.py" = [ "E501" ]
 "docs/**" = [ "INP001", "T20" ]
 "noxfile.py" = [ "T20", "TID251" ]
@@ -260,13 +257,6 @@ sdist-only = [ "python/mqt/core/plugins/catalyst/_version.py" ]
 git-only = [
   "docs/*",
   "test/*",
-]
-
-
-[tool.check-wheel-contents]
-ignore = [
-  "W002", # Wheel contains duplicate files (.so symlinks)
-  "W004", # Module is not located at importable path (/lib/mqt-core-*.so)
 ]
 
 
@@ -312,6 +302,8 @@ addopts = [
 ]
 filterwarnings = [
   "error",
+  # Catalyst silences diagnostics for unused decomposition rules during normal compilation.
+  "ignore::catalyst.decomposition.rule_lowering_warning.RuleLoweringWarning",
   "ignore:.*'return' in a 'finally' block.*:SyntaxWarning:",
 ]
 log_level = "INFO"

@@ -10,16 +10,14 @@ releases may include breaking changes.
 
 ## [Unreleased]
 
-### Added
-
-- 🐍 Start building CPython 3.15 wheels ([#198]) ([**@denialhaag**])
-
 ### Changed
 
-- ⬆️ Require Python 3.11.5 or newer ([#287]) ([**@denialhaag**])
-- ⬆️ Update `clang-tidy` to version 23 ([#251]) ([**@denialhaag**])
-- ⬆️ Raise the macOS deployment target to 13.3 to enable `std::format` in libc++
-  ([#219]) ([**@denialhaag**])
+- Migrate the compiler integration to PennyLane 2. Use `to_qco` for circuit
+  import and `mqt_pipeline` to optimize a QNode during Catalyst compilation.
+  A wheel-bundled executable replaces the in-process MQTOpt plugin.
+- Target CPython 3.12–3.14 on Linux x86-64, Linux ARM64, and macOS ARM64
+  for the PennyLane 2 candidate. macOS wheels require macOS 15 or newer.
+- ⬆️ Update `clang-tidy` to version 23 ([#251]) ([**@denialhaag**]).
 
 ## [1.1.0] - 2026-07-15
 

@@ -163,6 +163,8 @@ environments = [
 cache-keys = [
   { file = "pyproject.toml" },
   { git = { commit = true } },
+  { file = "CMakeLists.txt" },
+  { file = "cmake/**/*" },
   { file = "lib/**/*" },
   { file = "include/**/*" },
 ]

@@ -7,6 +7,8 @@ permissions: {}
 
 jobs:
   docs:
-    uses: $/.github/workflows/docs-build.yml
+    uses: munich-quantum-toolkit/workflows/.github/workflows/reusable-docs.yml@ffe0f2765a034310f50e3e17715e744daf9789b1 # v3.0.0
     permissions:
+      actions: read # Shared publisher downloads docs artifacts
       contents: read
+      pull-requests: read # Shared publisher verifies preview commits

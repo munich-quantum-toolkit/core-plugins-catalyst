@@ -93,10 +93,11 @@ To support this endeavor, please consider:
 `mqt-core-plugins-catalyst` is available on
 [PyPI](https://pypi.org/project/mqt.core.plugins.catalyst/).
 
-Because `pennylane-catalyst` pins to a specific LLVM/MLIR revision, you must
-build that LLVM/MLIR locally and point CMake at it.
+When building from source, CMake downloads the LLVM/MLIR SDK for the revision
+used by PennyLane Catalyst. To use your own copy of that SDK, set `MLIR_DIR` as
+shown below.
 
-### 1. Build the exact LLVM/MLIR revision (locally)
+### 1. Set up LLVM/MLIR manually (optional)
 
 If you want to use a _fast_ pre-built MLIR installation locally (recommended),
 we provide installation scripts. The scripts require a specific LLVM hash (i.e.,
@@ -162,9 +163,6 @@ cd core-plugins-catalyst
 
 # Build and install the plugin
 # This automatically creates a venv, downloads Python if necessary, and installs the project
-MLIR_DIR="$MLIR_DIR" uv sync
-
-# Or, if the environment variables are already set from step 1:
 uv sync
 ```
 

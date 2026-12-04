@@ -6,6 +6,12 @@ of changes including minor and patch releases, please refer to the
 
 ## [Unreleased]
 
+## [1.2.0]
+
+### Python support
+
+Upgrade to Python 3.11.5 or newer before installing the plugin.
+
 ### CMake 3.28
 
 Building from source now requires CMake 3.28 or newer.
@@ -40,5 +46,6 @@ def module():
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.1.0...HEAD
+[unreleased]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.0.1...v1.1.0

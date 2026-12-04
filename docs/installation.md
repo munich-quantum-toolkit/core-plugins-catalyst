@@ -70,7 +70,7 @@ downloaded and installed.
 Verify the installation:
 
 ```console
-python -c "import mqt.core-plugins-catalyst; print(mqt.core-plugins-catalyst.__version__)"
+python -c "from importlib.metadata import version; print(version('mqt.core-plugins-catalyst'))"
 ```
 
 This prints the installed package version.

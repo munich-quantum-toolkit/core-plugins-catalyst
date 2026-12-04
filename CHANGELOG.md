@@ -16,6 +16,8 @@ releases may include breaking changes.
 
 ### Changed
 
+- 📦 Download the pinned LLVM/MLIR SDK during CMake configuration ([#296])
+  ([**@denialhaag**])
 - ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#296])
   ([**@denialhaag**])
 - ⬆️ Require Python 3.11.5 or newer ([#287]) ([**@denialhaag**])

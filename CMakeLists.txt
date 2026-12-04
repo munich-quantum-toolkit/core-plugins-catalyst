@@ -12,7 +12,18 @@ cmake_minimum_required(VERSION 3.28...4.4)
 project(
   mqt-core-plugins-catalyst
   LANGUAGES C CXX
+  VERSION 1.1.1
   DESCRIPTION "An MLIR-plugin for connecting MQT Core with Xanadu's Catalyst")
+
+set(PROJECT_VERSION_PRERELEASE ".dev0")
+set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_PRERELEASE}")
+
+if(SKBUILD AND NOT PROJECT_VERSION_FULL STREQUAL SKBUILD_PROJECT_VERSION_FULL)
+  message(
+    FATAL_ERROR
+      "CMake version ${PROJECT_VERSION_FULL} differs from Python version ${SKBUILD_PROJECT_VERSION_FULL}"
+  )
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

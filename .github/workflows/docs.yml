@@ -1,0 +1,12 @@
+name: Documentation
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  docs:
+    uses: $/.github/workflows/docs-build.yml
+    permissions:
+      contents: read

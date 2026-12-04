@@ -11,12 +11,14 @@ build-backend = "scikit_build_core.build"
 requires = [
   "pennylane-catalyst~=0.15.0",
   "scikit-build-core>=1.1",
-  "vcs-versioning>=2.3",
 ]
 
 
 [project]
 name = "mqt-core-plugins-catalyst"
+version = "1.1.1.dev0"
+import-names = [ "mqt.core.plugins.catalyst" ]
+import-namespaces = [ "mqt", "mqt.core", "mqt.core.plugins" ]
 description = "An MLIR plugin for connecting MQT Core with Xanadu's Catalyst"
 readme = "README.md"
 keywords = [ "Catalyst", "design-automation", "MLIR", "MQT", "PennyLane", "plugin", "quantum-computing" ]
@@ -43,7 +45,6 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Quantum Computing",
   "Typing :: Typed",
 ]
-dynamic = [ "import-names", "import-namespaces", "version" ]
 dependencies = [
   "pennylane-catalyst~=0.15.0",
 ]
@@ -76,13 +77,12 @@ PyPI = "https://pypi.org/project/mqt-core-plugins-catalyst/"
 dev = [
   { include-group = "build" },
   { include-group = "test" },
-  "nox>=2025.11.12",
+  "mqt-nox~=1.0.2",
 ]
 test = [
   "pytest>=9.0.1",
   "pytest-console-scripts>=1.4.1",
   "pytest-cov>=7.1",
-  "pytest-sugar>=1.1.1",
   "pytest-xdist>=3.8",
 ]
 docs = [
@@ -101,7 +101,6 @@ docs = [
 build = [
   "pennylane-catalyst~=0.15.0",
   "scikit-build-core>=1.1",
-  "vcs-versioning>=2.3",
 ]
 
 
@@ -124,7 +123,6 @@ targets = [
 version = ">=1.10"
 
 [tool.scikit-build.sdist]
-include = [ "python/mqt/core/plugins/catalyst/_version.py" ]
 exclude = [
   "**/.github",
   "**/doc",
@@ -157,13 +155,14 @@ components = [
 
 [tool.uv]
 required-version = ">=0.13.4"
+# Catalyst pins jaxlib to a release with wheels only through Python 3.14.
 environments = [
-  "sys_platform == 'darwin' and platform_machine == 'arm64'",
-  "sys_platform == 'linux'",
+  "sys_platform == 'darwin' and platform_machine == 'arm64' and python_version < '3.15'",
+  "sys_platform == 'linux' and python_version < '3.15'",
 ]
 cache-keys = [
   { file = "pyproject.toml" },
-  { git = { commit = true, tags = true } },
+  { git = { commit = true } },
   { file = "lib/**/*" },
   { file = "include/**/*" },
 ]
@@ -256,7 +255,6 @@ PC170 = "We do not use rST files anymore"
 
 
 [tool.check-sdist]
-sdist-only = [ "python/mqt/core/plugins/catalyst/_version.py" ]
 git-only = [
   "docs/*",
   "test/*",
@@ -334,6 +332,7 @@ disable_warnings = [
 core = "sysmon"
 
 [tool.coverage.report]
+precision = 1
 exclude_also = [
   "@overload",                 # Overloads are only for static typing
   '\.\.\.',
@@ -342,11 +341,5 @@ exclude_also = [
   "raise AssertionError",
   "raise NotImplementedError"
 ]
-
-
-[[tool.dynamic-metadata]]
-provider = "vcs_versioning"
-
-
-[tool.vcs-versioning]
-write_to = "python/mqt/core/plugins/catalyst/_version.py"
+skip_empty = true
+show_missing = true

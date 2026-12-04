@@ -16,7 +16,7 @@ requires = [
 
 [project]
 name = "mqt-core-plugins-catalyst"
-version = "1.1.1.dev0"
+version = "1.2.0.dev0"
 import-names = [ "mqt.core.plugins.catalyst" ]
 import-namespaces = [ "mqt", "mqt.core", "mqt.core.plugins" ]
 description = "An MLIR plugin for connecting MQT Core with Xanadu's Catalyst"
@@ -155,10 +155,9 @@ components = [
 
 [tool.uv]
 required-version = ">=0.13.4"
-# Catalyst pins jaxlib to a release with wheels only through Python 3.14.
 environments = [
-  "sys_platform == 'darwin' and platform_machine == 'arm64' and python_version < '3.15'",
-  "sys_platform == 'linux' and python_version < '3.15'",
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux'",
 ]
 cache-keys = [
   { file = "pyproject.toml" },

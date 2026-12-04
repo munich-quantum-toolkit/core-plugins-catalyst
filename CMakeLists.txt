@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.28...4.4)
 project(
   mqt-core-plugins-catalyst
   LANGUAGES C CXX
-  VERSION 1.1.1
+  VERSION 1.2.0
   DESCRIPTION "An MLIR-plugin for connecting MQT Core with Xanadu's Catalyst")
 
 set(PROJECT_VERSION_PRERELEASE ".dev0")

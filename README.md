@@ -1,7 +1,7 @@
 **⚠️ Warning ⚠️**
 
-**Version 1.2.0 (December 2026) is the final release of the standalone Catalyst
-plugin. Its functionality has moved to
+**The Catalyst plugin is no longer being developed and has been archived as of
+December 2026. Its functionality has moved to
 [MQT Core](https://github.com/munich-quantum-toolkit/core), where development
 continues.**
 

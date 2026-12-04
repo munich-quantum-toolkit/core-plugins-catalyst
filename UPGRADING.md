@@ -4,13 +4,10 @@ This document describes breaking changes and how to upgrade. For a complete list
 of changes including minor and patch releases, please refer to the
 [changelog](CHANGELOG.md).
 
-## [Unreleased]
-
 ## [1.2.0]
 
 This is the final release of the Catalyst plugin before the repository is
-archived. Development continues in
-[MQT Core](https://github.com/munich-quantum-toolkit/core).
+archived. Development continues in [MQT Core].
 
 ### Minimum versions
 
@@ -43,6 +40,9 @@ def module():
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.0.1...v1.1.0
+
+<!-- General links -->
+
+[MQT Core]: https://github.com/munich-quantum-toolkit/core

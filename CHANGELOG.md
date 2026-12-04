@@ -8,14 +8,14 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 This project adheres to [Semantic Versioning], with the exception that minor
 releases may include breaking changes.
 
-## [Unreleased]
-
 ## [1.2.0] - 2026-12-04
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#120)._
 
 This is the final release of the Catalyst plugin before the repository is
-archived. It is compatible with Catalyst 0.15.0 and PennyLane 0.45.1.
+archived. Development continues in [MQT Core].
+
+This release is compatible with Catalyst 0.15.0 and PennyLane 0.45.1.
 
 ### Added
 
@@ -97,7 +97,6 @@ leading to this project._
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/releases/tag/v1.2.0
 [1.1.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/releases/tag/v1.1.0
 [1.0.1]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/releases/tag/v1.0.1
@@ -134,3 +133,4 @@ leading to this project._
 [CMake presets]: https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html
 [munich-quantum-toolkit/workflows]: https://github.com/munich-quantum-toolkit/workflows
 [original MQT Core PR]: https://github.com/munich-quantum-toolkit/core/pull/881
+[MQT Core]: https://github.com/munich-quantum-toolkit/core

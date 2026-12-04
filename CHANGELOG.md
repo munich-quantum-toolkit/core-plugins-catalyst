@@ -14,7 +14,8 @@ releases may include breaking changes.
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#120)._
 
-This release is compatible with Catalyst 0.15.0 and PennyLane 0.45.1.
+This is the final release of the Catalyst plugin before the repository is
+archived. It is compatible with Catalyst 0.15.0 and PennyLane 0.45.1.
 
 ### Added
 

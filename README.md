@@ -1,4 +1,4 @@
-<strong>⚠️ Warning ⚠️</strong>
+**⚠️ Warning ⚠️** <!-- rumdl-disable-line MD036 -->
 
 **Version 1.2.0 (December 2026) is the final release of the standalone Catalyst
 plugin. Its functionality has moved to

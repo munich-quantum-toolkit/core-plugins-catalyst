@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![CI](https://img.shields.io/github/actions/workflow/status/munich-quantum-toolkit/core-plugins-catalyst/ci.yml?branch=main&style=flat-square&logo=github&label=ci)](https://github.com/munich-quantum-toolkit/core-plugins-catalyst/actions/workflows/ci.yml)
 [![CD](https://img.shields.io/github/actions/workflow/status/munich-quantum-toolkit/core-plugins-catalyst/cd.yml?style=flat-square&logo=github&label=cd)](https://github.com/munich-quantum-toolkit/core-plugins-catalyst/actions/workflows/cd.yml)
-[![Documentation](https://img.shields.io/readthedocs/core-plugins-catalyst?logo=readthedocs&style=flat-square)](https://mqt.readthedocs.io/projects/core-plugins-catalyst)
+[![Documentation](https://img.shields.io/readthedocs/mqt-core-plugins-catalyst?logo=readthedocs&style=flat-square)](https://mqt.readthedocs.io/projects/core-plugins-catalyst)
 [![codecov](https://img.shields.io/codecov/c/github/munich-quantum-toolkit/core-plugins-catalyst?style=flat-square&logo=codecov)](https://codecov.io/gh/munich-quantum-toolkit/core-plugins-catalyst)
 
 > [!NOTE]
@@ -78,7 +78,7 @@ To support this endeavor, please consider:
   requests
 - Citing the MQT in your publications (see [Cite This](#cite-this))
 - Citing our research in your publications (see
-  [References](https://mqt.readthedocs.io/projects/core-plugins-catalyst/en/stable/references.html))
+  [References](https://mqt.readthedocs.io/projects/core-plugins-catalyst/stable/references.html))
 - Using the MQT in research and teaching, and sharing feedback and use cases
 - Sponsoring us on GitHub: <https://github.com/sponsors/munich-quantum-toolkit>
 
@@ -93,10 +93,11 @@ To support this endeavor, please consider:
 `mqt-core-plugins-catalyst` is available on
 [PyPI](https://pypi.org/project/mqt.core.plugins.catalyst/).
 
-Because `pennylane-catalyst` pins to a specific LLVM/MLIR revision, you must
-build that LLVM/MLIR locally and point CMake at it.
+When building from source, CMake downloads the LLVM/MLIR SDK for the revision
+used by PennyLane Catalyst. To use your own copy of that SDK, set `MLIR_DIR` as
+shown below.
 
-### 1. Build the exact LLVM/MLIR revision (locally)
+### 1. Set up LLVM/MLIR manually (optional)
 
 If you want to use a _fast_ pre-built MLIR installation locally (recommended),
 we provide installation scripts. The scripts require a specific LLVM hash (i.e.,
@@ -162,9 +163,6 @@ cd core-plugins-catalyst
 
 # Build and install the plugin
 # This automatically creates a venv, downloads Python if necessary, and installs the project
-MLIR_DIR="$MLIR_DIR" uv sync
-
-# Or, if the environment variables are already set from step 1:
 uv sync
 ```
 

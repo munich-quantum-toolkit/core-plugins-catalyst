@@ -16,6 +16,10 @@ releases may include breaking changes.
 
 ### Changed
 
+- 📦 Download the pinned LLVM/MLIR SDK during CMake configuration ([#296])
+  ([**@denialhaag**])
+- ⬆️ Update [munich-quantum-toolkit/workflows] to `v3.0.0` ([#296])
+  ([**@denialhaag**])
 - ⬆️ Require Python 3.11.5 or newer ([#287]) ([**@denialhaag**])
 - ⬆️ Update `clang-tidy` to version 23 ([#251]) ([**@denialhaag**])
 - ⬆️ Raise the macOS deployment target to 13.3 to enable `std::format` in libc++
@@ -90,8 +94,9 @@ leading to this project._
 [1.0.1]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/releases/tag/v1.0.1
 [1.0.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/releases/tag/v1.0.0
 
-<!-- PR links -->
+<!-- PR links (sorted by PR number in descending order) -->
 
+[#296]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/pull/296
 [#287]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/pull/287
 [#251]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/pull/251
 [#219]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/pull/219

@@ -12,7 +12,18 @@ cmake_minimum_required(VERSION 3.28...4.4)
 project(
   mqt-core-plugins-catalyst
   LANGUAGES C CXX
+  VERSION 1.2.0
   DESCRIPTION "An MLIR-plugin for connecting MQT Core with Xanadu's Catalyst")
+
+set(PROJECT_VERSION_PRERELEASE ".dev0")
+set(PROJECT_VERSION_FULL "${PROJECT_VERSION}${PROJECT_VERSION_PRERELEASE}")
+
+if(SKBUILD AND NOT PROJECT_VERSION_FULL STREQUAL SKBUILD_PROJECT_VERSION_FULL)
+  message(
+    FATAL_ERROR
+      "CMake version ${PROJECT_VERSION_FULL} differs from Python version ${SKBUILD_PROJECT_VERSION_FULL}"
+  )
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,12 +37,12 @@ set(Python_FIND_VIRTUALENV
 # top-level call to find Python
 find_package(Python 3.11 COMPONENTS Interpreter Development.Module ${SKBUILD_SABI_COMPONENT})
 
+include(cmake/SetupMLIR.cmake)
 include(cmake/ExternalDependencies.cmake)
 
 set(MQT_MLIR_PLUGIN_SOURCE_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set(MQT_MLIR_PLUGIN_BUILD_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/include")
 
-# MLIR must be installed on the system
 find_package(MLIR REQUIRED CONFIG)
 
 # Add the paths to the MLIR and LLVM CMake modules.

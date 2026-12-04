@@ -4,16 +4,16 @@ This document describes breaking changes and how to upgrade. For a complete list
 of changes including minor and patch releases, please refer to the
 [changelog](CHANGELOG.md).
 
-## [Unreleased]
+## [1.2.0]
 
-### CMake 3.28
+This is the final release of the Catalyst plugin before the repository is
+archived. Development continues in [MQT Core].
 
-Building from source now requires CMake 3.28 or newer.
+### Minimum versions
 
-### macOS support
-
-The MQT Core Catalyst plugin requires macOS 13.3 or newer. The new deployment
-target enables `std::format` in libc++.
+- Use Python 3.11.5 or newer.
+- On a Mac, use macOS 13.3 or newer for `std::format` support in libc++.
+- To build from source, use CMake 3.28 or newer.
 
 ## [1.1.0]
 
@@ -40,5 +40,9 @@ def module():
 
 <!-- Version links -->
 
-[unreleased]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.1.0...HEAD
+[1.2.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/munich-quantum-toolkit/core-plugins-catalyst/compare/v1.0.1...v1.1.0
+
+<!-- General links -->
+
+[MQT Core]: https://github.com/munich-quantum-toolkit/core

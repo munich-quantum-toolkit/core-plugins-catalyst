@@ -3,8 +3,8 @@
 "**/pull_request_template.md" = ["MD013", "MD041"]
 # The docs files may include HTML and do not need to start with a top-level heading
 "docs/**" = ["MD033", "MD041"]
-# The README may include HTML and does not need to start with a top-level heading
-"README.md" = ["MD033", "MD041"]
+# The README uses HTML and opens with a bold archival warning before the title
+"README.md" = ["MD033", "MD036", "MD041"]
 
 [per-file-flavor]
 "docs/**" = "myst"

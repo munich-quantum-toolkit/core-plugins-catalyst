@@ -3,7 +3,8 @@
 **The Catalyst plugin is no longer being developed and has been archived as of
 December 2026. Its functionality has moved to
 [MQT Core](https://github.com/munich-quantum-toolkit/core), where development
-continues.**
+continues. Program exchange is also possible through
+[jeff](https://github.com/unitaryfoundation/jeff).**
 
 ---
 

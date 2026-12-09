@@ -13,7 +13,8 @@ releases may include breaking changes.
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#120)._
 
 This is the final release of the Catalyst plugin before the repository is
-archived. Development continues in [MQT Core].
+archived. Development continues in [MQT Core]. Program exchange is also possible
+through [jeff].
 
 This release is compatible with Catalyst 0.15.0 and PennyLane 0.45.1.
 
@@ -134,3 +135,4 @@ leading to this project._
 [munich-quantum-toolkit/workflows]: https://github.com/munich-quantum-toolkit/workflows
 [original MQT Core PR]: https://github.com/munich-quantum-toolkit/core/pull/881
 [MQT Core]: https://github.com/munich-quantum-toolkit/core
+[jeff]: https://github.com/unitaryfoundation/jeff

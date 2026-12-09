@@ -8,7 +8,7 @@ of changes including minor and patch releases, please refer to the
 
 This is the final release of the Catalyst plugin before the repository is
 archived. Development continues in [MQT Core]. Program exchange is also possible
-through [jeff].
+through [`jeff`][jeff].
 
 ### Minimum versions
 

@@ -14,7 +14,7 @@ _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#120)._
 
 This is the final release of the Catalyst plugin before the repository is
 archived. Development continues in [MQT Core]. Program exchange is also possible
-through [jeff].
+through [`jeff`][jeff].
 
 This release is compatible with Catalyst 0.15.0 and PennyLane 0.45.1.
 

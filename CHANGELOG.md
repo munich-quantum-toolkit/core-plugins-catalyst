@@ -8,7 +8,7 @@ The format is based on a mixture of [Keep a Changelog] and [Common Changelog].
 This project adheres to [Semantic Versioning], with the exception that minor
 releases may include breaking changes.
 
-## [1.2.0] - 2026-12-04
+## [1.2.0] - 2026-12-09
 
 _If you are upgrading: please see [`UPGRADING.md`](UPGRADING.md#120)._
 

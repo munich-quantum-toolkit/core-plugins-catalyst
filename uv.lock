@@ -1080,7 +1080,7 @@ wheels = [
 
 [[package]]
 name = "mqt-core-plugins-catalyst"
-version = "1.2.0.dev0"
+version = "1.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "pennylane-catalyst" },
